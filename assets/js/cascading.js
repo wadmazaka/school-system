@@ -1,0 +1,148 @@
+// assets/js/cascading.js
+// ====================================================
+// مكتبة القوائم المتسلسلة المشتركة بين جميع الصفحات
+// ====================================================
+
+const AJAX_URL = '../includes/ajax.php'; // عدّل المسار حسب موقع الصفحة
+
+/**
+ * تحميل خيارات في <select> عبر AJAX
+ * @param {string} selectId   - id الـ select المراد ملؤه
+ * @param {string} action     - اسم الـ action في ajax.php
+ * @param {object} params     - باراميترات GET إضافية
+ * @param {string} placeholder - نص الخيار الأول
+ */
+async function loadSelect(selectId, action, params = {}, placeholder = '-- اختر --') {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+
+    sel.disabled = true;
+    sel.innerHTML = `<option value="">جارٍ التحميل…</option>`;
+
+    const qs = new URLSearchParams({ action, ...params }).toString();
+    try {
+        const res  = await fetch(`${AJAX_URL}?${qs}`);
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message);
+
+        sel.innerHTML = `<option value="">${placeholder}</option>`;
+        json.data.forEach(row => {
+            const [idKey, nameKey] = Object.keys(row);
+            const opt = document.createElement('option');
+            opt.value       = row[idKey];
+            opt.textContent = row[nameKey];
+            sel.appendChild(opt);
+        });
+    } catch (e) {
+        sel.innerHTML = `<option value="">— خطأ في التحميل —</option>`;
+        console.error(e);
+    } finally {
+        sel.disabled = false;
+    }
+}
+
+/** إعادة تعيين select وتعطيله */
+function resetSelect(selectId, placeholder = '-- اختر أولاً --') {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${placeholder}</option>`;
+    sel.disabled = true;
+}
+
+/**
+ * ربط سلسلة القوائم الجغرافية الكاملة
+ * الأعمدة المتوقعة: state_id → locality_id → unit_id → neighborhood_id → block_id
+ * كل id اختياري — أرسل فقط ما هو موجود في الصفحة
+ */
+function bindLocationCascade(opts = {}) {
+    const {
+        stateId        = 'state_id',
+        localityId     = 'locality_id',
+        unitId         = 'unit_id',
+        neighborhoodId = 'neighborhood_id',
+        blockId        = 'block_id',
+        schoolId       = null,
+    } = opts;
+
+    const $ = id => document.getElementById(id);
+
+    // الولاية → المحلية
+    if ($(stateId) && $(localityId)) {
+        $(stateId).addEventListener('change', () => {
+            const v = $(stateId).value;
+            resetSelect(localityId, '-- اختر المحلية --');
+            resetSelect(unitId,     '-- اختر الوحدة --');
+            if ($(neighborhoodId)) resetSelect(neighborhoodId, '-- اختر الحي --');
+            if ($(blockId))        resetSelect(blockId,        '-- اختر المربع --');
+            if (v) loadSelect(localityId, 'get_localities', { state_id: v }, '-- اختر المحلية --');
+        });
+    }
+
+    // المحلية → الوحدة
+    if ($(localityId) && $(unitId)) {
+        $(localityId).addEventListener('change', () => {
+            const v = $(localityId).value;
+            resetSelect(unitId, '-- اختر الوحدة --');
+            if ($(neighborhoodId)) resetSelect(neighborhoodId, '-- اختر الحي --');
+            if ($(blockId))        resetSelect(blockId,        '-- اختر المربع --');
+            if (v) loadSelect(unitId, 'get_units', { locality_id: v }, '-- اختر الوحدة --');
+        });
+    }
+
+    // الوحدة → الحي
+    if ($(unitId) && $(neighborhoodId)) {
+        $(unitId).addEventListener('change', () => {
+            const v = $(unitId).value;
+            if ($(neighborhoodId)) resetSelect(neighborhoodId, '-- اختر الحي --');
+            if ($(blockId))        resetSelect(blockId,        '-- اختر المربع --');
+            if (schoolId && $(schoolId)) loadSelect(schoolId, 'get_schools', { unit_id: v }, '-- اختر المدرسة --');
+            if (v) loadSelect(neighborhoodId, 'get_neighborhoods', { unit_id: v }, '-- اختر الحي --');
+        });
+    }
+
+    // الحي → المربع
+    if ($(neighborhoodId) && $(blockId)) {
+        $(neighborhoodId).addEventListener('change', () => {
+            const v = $(neighborhoodId).value;
+            resetSelect(blockId, '-- اختر المربع --');
+            if (v) loadSelect(blockId, 'get_blocks', { neighborhood_id: v }, '-- اختر المربع --');
+        });
+    }
+}
+
+/** عرض رسالة نجاح/خطأ */
+function showAlert(elId, type, msg) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.className = `alert alert-${type} show`;
+    el.textContent = type === 'success' ? `✔ ${msg}` : `✖ ${msg}`;
+    setTimeout(() => el.className = 'alert', 4000);
+}
+
+/** إرسال نموذج عبر fetch وعرض النتيجة */
+async function submitForm(formId, alertId, successMsg = 'تم الحفظ بنجاح') {
+    const form = document.getElementById(formId);
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    const btn = form.querySelector('[type="submit"]');
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> جارٍ الحفظ…`;
+
+    try {
+        const res  = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message || 'حدث خطأ');
+        showAlert(alertId, 'success', successMsg);
+        form.reset();
+        // إعادة تعطيل القوائم المتسلسلة بعد الإعادة
+        form.querySelectorAll('select').forEach(s => {
+            if (s.id !== 'state_id' && s.id !== 'school_id') s.disabled = true;
+        });
+    } catch (e) {
+        showAlert(alertId, 'danger', e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+    }
+}

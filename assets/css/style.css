@@ -1,0 +1,229 @@
+/* assets/css/style.css */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --primary:    #1a56a0;
+    --primary-dk: #0f3d7a;
+    --accent:     #e8f1fb;
+    --success:    #0f6e56;
+    --danger:     #a32d2d;
+    --text:       #1e1e1e;
+    --muted:      #5f5e5a;
+    --border:     #d3d1c7;
+    --bg:         #f8f7f4;
+    --card-bg:    #ffffff;
+    --radius:     10px;
+    --shadow:     0 2px 12px rgba(0,0,0,.08);
+    --font:       'Segoe UI', Tahoma, sans-serif;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    direction: rtl;
+    min-height: 100vh;
+}
+
+/* ── Navigation ── */
+nav {
+    background: var(--primary);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
+nav .brand {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    padding: 1rem 0;
+    margin-left: 2rem;
+    white-space: nowrap;
+}
+
+nav a {
+    color: rgba(255,255,255,.8);
+    text-decoration: none;
+    padding: .9rem 1rem;
+    font-size: .9rem;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+}
+
+nav a:hover, nav a.active {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+}
+
+/* ── Layout ── */
+.container {
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.page-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--primary-dk);
+    margin-bottom: 1.5rem;
+    padding-bottom: .6rem;
+    border-bottom: 2px solid var(--primary);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* ── Card ── */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.card-header {
+    background: var(--accent);
+    padding: .85rem 1.25rem;
+    font-weight: 600;
+    font-size: .95rem;
+    color: var(--primary-dk);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.card-body { padding: 1.5rem; }
+
+/* ── Form Grid ── */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+label span.req { color: var(--danger); margin-right: 2px; }
+
+input[type="text"],
+input[type="date"],
+input[type="tel"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: .55rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: .95rem;
+    color: var(--text);
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+    appearance: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,86,160,.12);
+}
+
+select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%235f5e5a' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left .75rem center; padding-left: 2rem; }
+
+select:disabled { background-color: #f5f4f1; color: var(--muted); cursor: not-allowed; }
+
+/* ── Section Divider ── */
+.section-label {
+    grid-column: 1 / -1;
+    font-size: .78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--primary);
+    padding: .5rem 0 .2rem;
+    border-top: 1px dashed var(--border);
+    margin-top: .5rem;
+}
+
+/* ── Buttons ── */
+.btn-row {
+    display: flex;
+    gap: .75rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: .6rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: .95rem;
+    font-family: var(--font);
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity .15s, transform .1s;
+}
+
+.btn:hover { opacity: .9; transform: translateY(-1px); }
+.btn:active { transform: scale(.98); }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-outline  { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+
+/* ── Alerts ── */
+.alert {
+    padding: .75rem 1rem;
+    border-radius: 6px;
+    font-size: .9rem;
+    margin-bottom: 1rem;
+    display: none;
+}
+
+.alert.show { display: flex; align-items: center; gap: .5rem; }
+.alert-success { background: #eaf3de; color: var(--success); border: 1px solid #9bd46a; }
+.alert-danger  { background: #fcebeb; color: var(--danger);  border: 1px solid #f09595; }
+
+/* ── Loading spinner ── */
+.spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    nav { flex-wrap: wrap; gap: 0; }
+    nav a { font-size: .8rem; padding: .7rem .6rem; }
+    .container { margin: 1rem auto; }
+}
