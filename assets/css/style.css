@@ -61,6 +61,28 @@ nav a:hover, nav a.active {
     color: #fff;
 }
 
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-right: auto;
+    color: rgba(255,255,255,.85);
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.nav-user button {
+    background: rgba(255,255,255,.15);
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    font: inherit;
+    padding: .4rem .8rem;
+    cursor: pointer;
+}
+
+.nav-user button:hover { background: rgba(255,255,255,.28); }
+
 /* ── Layout ── */
 .container {
     max-width: 860px;
@@ -127,6 +149,7 @@ label {
 label span.req { color: var(--danger); margin-right: 2px; }
 
 input[type="text"],
+input[type="password"],
 input[type="date"],
 input[type="tel"],
 input[type="number"],
@@ -193,6 +216,16 @@ select:disabled { background-color: #f5f4f1; color: var(--muted); cursor: not-al
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-success { background: var(--success); color: #fff; }
 .btn-outline  { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+
+.btn-sm { padding: .3rem .7rem; font-size: .8rem; }
+
+dialog {
+    margin: auto;
+    padding: 1.5rem;
+    width: min(360px, 90vw);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
 
 /* ── Alerts ── */
 .alert {

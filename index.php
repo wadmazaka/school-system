@@ -1,3 +1,7 @@
+<?php
+require_once 'includes/auth.php';
+$user = requireLogin();
+?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -34,24 +38,19 @@
 </head>
 <body>
 
-<nav>
-    <span class="brand">📚 نظام البيانات المدرسية</span>
-    <a href="index.php" class="active">الرئيسية</a>
-    <a href="pages/states.php">الولايات</a>
-    <a href="pages/localities.php">المحليات</a>
-    <a href="pages/admin_units.php">الوحدات</a>
-    <a href="pages/schools.php">المدارس</a>
-    <a href="pages/teachers.php">المعلمون</a>
-    <a href="pages/students.php">الطلاب</a>
-</nav>
+<?php include 'includes/nav.php'; ?>
 
 <div class="container">
+    <?php if (isset($_GET['denied'])): ?>
+    <div class="alert alert-danger show">✖ ليست لديك صلاحية لفتح هذه الصفحة</div>
+    <?php endif; ?>
     <div class="hero">
         <h1>نظام إدارة البيانات المدرسية</h1>
         <p>نظام متكامل لإدارة بيانات الولايات، المحليات، المدارس، المعلمين والطلاب</p>
     </div>
 
     <div class="modules-grid">
+        <?php if ($user['role'] === 'admin'): ?>
         <a class="module-card" href="pages/states.php">
             <div class="icon">🗺️</div>
             <h3>الولايات</h3>
@@ -67,6 +66,12 @@
             <h3>الوحدات الإدارية</h3>
             <p>الأحياء والمربعات والشوارع</p>
         </a>
+        <a class="module-card" href="pages/users.php">
+            <div class="icon">👤</div>
+            <h3>المستخدمون</h3>
+            <p>الحسابات والصلاحيات</p>
+        </a>
+        <?php endif; ?>
         <a class="module-card" href="pages/schools.php">
             <div class="icon">🏫</div>
             <h3>المدارس</h3>

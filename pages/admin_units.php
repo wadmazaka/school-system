@@ -1,15 +1,6 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الوحدات الإدارية</title>
-<link rel="stylesheet" href="../assets/css/style.css">
-</head>
-<body>
-
 <?php
-require_once '../includes/db.php';
+require_once '../includes/auth.php';
+$user = requireLogin('admin');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
@@ -57,17 +48,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $states = getOptions($pdo, 'states', 'state_id', 'state_name');
 ?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوحدات الإدارية</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
 
-<nav>
-    <span class="brand">📚 نظام البيانات المدرسية</span>
-    <a href="../index.php">الرئيسية</a>
-    <a href="states.php">الولايات</a>
-    <a href="localities.php">المحليات</a>
-    <a href="admin_units.php" class="active">الوحدات</a>
-    <a href="schools.php">المدارس</a>
-    <a href="teachers.php">المعلمون</a>
-    <a href="students.php">الطلاب</a>
-</nav>
+<?php include '../includes/nav.php'; ?>
 
 <div class="container">
     <div class="page-title">📍 الوحدات الإدارية والأحياء والمربعات</div>

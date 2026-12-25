@@ -2,7 +2,8 @@
 // includes/ajax.php
 // معالج AJAX لتحميل القوائم المتسلسلة (الولاية → المحلية → الوحدة → الحي → المربع)
 header('Content-Type: application/json; charset=utf-8');
-require_once 'db.php';
+require_once 'auth.php';
+requireLogin();
 
 $action = $_GET['action'] ?? '';
 

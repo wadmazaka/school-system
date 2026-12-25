@@ -38,13 +38,17 @@ function saveRecord(PDO $pdo, string $table, array $data, ?int $id = null, strin
         $sql = "UPDATE $table SET $sets WHERE $idCol = :__id";
         $data['__id'] = $id;
         $stmt = $pdo->prepare($sql);
-        return $stmt->execute($data);
+        $ok = $stmt->execute($data);
+        logActivity($pdo, 'update', "$table #$id");
+        return $ok;
     } else {
         $cols = implode(', ', array_keys($data));
         $vals = implode(', ', array_map(fn($k) => ":$k", array_keys($data)));
         $sql = "INSERT INTO $table ($cols) VALUES ($vals)";
         $stmt = $pdo->prepare($sql);
         $stmt->execute($data);
-        return (int)$pdo->lastInsertId();
+        $newId = (int)$pdo->lastInsertId();
+        logActivity($pdo, 'create', "$table #$newId"); // معرّفة في auth.php
+        return $newId;
     }
 }

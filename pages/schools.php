@@ -1,15 +1,6 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدخال المدارس</title>
-<link rel="stylesheet" href="../assets/css/style.css">
-</head>
-<body>
-
 <?php
-require_once '../includes/db.php';
+require_once '../includes/auth.php';
+$user = requireLogin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
@@ -49,17 +40,17 @@ $schools = $pdo->query("
     ORDER BY sc.school_name
 ")->fetchAll();
 ?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدخال المدارس</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
 
-<nav>
-    <span class="brand">📚 نظام البيانات المدرسية</span>
-    <a href="../index.php">الرئيسية</a>
-    <a href="states.php">الولايات</a>
-    <a href="localities.php">المحليات</a>
-    <a href="admin_units.php">الوحدات</a>
-    <a href="schools.php" class="active">المدارس</a>
-    <a href="teachers.php">المعلمون</a>
-    <a href="students.php">الطلاب</a>
-</nav>
+<?php include '../includes/nav.php'; ?>
 
 <div class="container">
     <div class="page-title">🏫 إدخال بيانات المدارس</div>
