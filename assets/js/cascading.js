@@ -115,6 +115,30 @@ function bindLocationCascade(opts = {}) {
     }
 }
 
+const CHAIN_ACTIONS = {
+    state: 'get_localities', locality: 'get_units', unit: 'get_neighborhoods',
+    neighborhood: 'get_blocks', block: 'get_streets',
+};
+
+/**
+ * يربط قوائم متتالية تحمل data-parent (state ثم locality …): اختيار قائمة يحمّل التي تليها.
+ * تُرجع دالة loadNext(index) لتحميل القائمة التالية يدويًا.
+ */
+function chainSelects(selects) {
+    const hints = selects.map(sel => sel.options[0].textContent);
+
+    async function loadNext(index) {
+        const sel = selects[index];
+        selects.slice(index + 1).forEach((s, i) => resetSelect(s.id, hints[index + 1 + i]));
+        if (sel.value && selects[index + 1]) {
+            const level = sel.dataset.parent;
+            await loadSelect(selects[index + 1].id, CHAIN_ACTIONS[level], { [`${level}_id`]: sel.value }, hints[index + 1]);
+        }
+    }
+    selects.forEach((sel, i) => sel.addEventListener('change', () => loadNext(i)));
+    return loadNext;
+}
+
 /** عرض رسالة نجاح/خطأ */
 function showAlert(elId, type, msg) {
     const el = document.getElementById(elId);

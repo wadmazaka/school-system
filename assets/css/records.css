@@ -35,7 +35,7 @@ form.sheet { padding: 24px; }
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2317211e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat left 1px center;
 }
 .sheet ::placeholder { color: #7b8582; opacity: 1; }
-.sheet input[readonly], .sheet select:disabled, .sheet fieldset:disabled input { background-color: #f1f6f5; }
+.sheet input[readonly], .sheet select:disabled, fieldset:disabled input { background-color: #f1f6f5; }
 .sheet select:disabled { cursor: not-allowed; }
 
 .parents, .identity { margin-bottom: 15px; }
@@ -84,6 +84,61 @@ form.sheet { padding: 24px; }
 .link { background: none; border: 0; font: inherit; color: var(--green); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; }
 .records-foot { border-top: 1px solid var(--line); padding: 13px 20px; font-size: 13px; line-height: 21px; color: var(--muted); }
 
+/* ── نموذج متعدد الأقسام (المدارس) ── */
+.title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.title-row h1 { font-size: 28px; font-weight: 700; line-height: 42px; margin-top: 5px; }
+.pager { display: flex; gap: 8px; }
+.b[aria-disabled] { opacity: .45; cursor: not-allowed; }
+
+.parts { display: grid; grid-template-columns: minmax(0, 600fr) minmax(0, 485fr); gap: 20px; align-items: start; }
+.parts > .message { grid-column: 1 / -1; margin: 0; }
+.parts-main { display: grid; gap: 20px; }
+fieldset.part { padding: 22px; border: 1px solid var(--line); }
+.part h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; margin-bottom: 15px; }
+.num { width: 28px; height: 28px; border-radius: 8px; background: var(--mint); color: var(--green); font-size: 14px; display: grid; place-items: center; }
+.grid3, .grid2 { display: grid; gap: 12px; }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid2 { grid-template-columns: 1fr 1fr; }
+.span2 { grid-column: span 2; }
+.sheet input.coord { text-align: right; }
+.hint { display: block; font-size: 12px; line-height: 18px; color: var(--muted); margin-top: 4px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.sheet label.chip {
+    display: flex; align-items: center; gap: 12px; height: 45px; padding: 0 16px; margin: 0;
+    border: 1px solid #e6ebe9; border-radius: 12px; font-size: 14px; font-weight: 400; cursor: pointer;
+}
+.sheet .chip input { width: 18px; height: 18px; accent-color: var(--green); }
+fieldset:disabled .chip { cursor: default; }
+
+#schoolMap {
+    height: 301px; border: 1px solid #dde4e2; border-radius: 12px; direction: ltr; z-index: 0;
+    background-color: #eaf1ef;
+    background-image: repeating-linear-gradient(0deg, transparent 0 39px, #dbe5e1 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, #dbe5e1 39px 40px);
+}
+#schoolMap .leaflet-control-zoom { border: 0; margin: 0 0 10px 10px; display: grid; gap: 5px; }
+#schoolMap .leaflet-control-zoom a {
+    width: 44px; height: 44px; line-height: 42px; border: 1px solid #dfe5e3; border-radius: 10px;
+    font: 600 17px/42px 'IBM Plex Sans Arabic', sans-serif; color: var(--text);
+}
+.school-pin { overflow: visible; }
+.school-pin span {
+    position: absolute; top: 38px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: #fff; border: 1px solid #e1e7e5; border-radius: 6px; padding: 0 7px;
+    font: 12.5px/21px 'IBM Plex Sans Arabic', sans-serif; color: var(--text); direction: rtl;
+}
+.part .map-help { font-size: 13px; line-height: 22px; color: var(--muted); margin: 14px 0 15px; }
+.wide { width: 100%; margin-top: 16px; }
+
+.sheet.bar { grid-column: 1 / -1; padding: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.bar .leave { margin-right: auto; }
+
+.picker { margin: auto; padding: 20px; width: min(560px, 94vw); }
+.picker::backdrop { background: rgba(10,30,25,.45); }
+.picker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+#searchResults { display: grid; gap: 8px; margin-top: 14px; max-height: 50vh; overflow-y: auto; font-size: 14px; color: var(--muted); }
+#searchResults small { color: var(--muted); }
+
 /* ── الخريطة ── */
 #mapDialog { margin: auto; border: 0; border-radius: 16px; padding: 20px; width: min(760px, 94vw); }
 #mapDialog::backdrop { background: rgba(10,30,25,.45); }
@@ -93,7 +148,7 @@ form.sheet { padding: 24px; }
 .map-error { color: #a32d2d; font-size: 14px; margin-bottom: 12px; }
 #mapPoint { margin-right: auto; align-self: center; font-size: 13px; color: var(--muted); white-space: pre; }
 
-@media (max-width: 1180px) { .split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1180px) { .split, .parts { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) {
     form.sheet { padding: 18px 16px; }
     .parents.two, .identity { grid-template-columns: minmax(0, 1fr); }
@@ -101,4 +156,8 @@ form.sheet { padding: 24px; }
     .location .b { grid-column: 1 / -1; }
     .records-head { flex-direction: column; align-items: stretch; }
     .records-head input { width: 100%; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    fieldset.part { padding: 18px 16px; }
+    .title-row { flex-direction: column; align-items: stretch; }
+    .pager .b { flex: 1; }
 }

@@ -3,7 +3,6 @@
     const $ = id => document.getElementById(id);
     const form    = $('recordForm');
     const parents = [...form.querySelectorAll('[data-parent]')];
-    const CHILD_ACTION = { state: 'get_localities', locality: 'get_units', unit: 'get_neighborhoods', neighborhood: 'get_blocks' };
 
     let mode = 'new';      // new | view | edit
     let current = null;    // السجل المحدد من الجدول
@@ -18,22 +17,8 @@
     }
 
     // ── القوائم المتسلسلة ──
-    const placeholder = sel => sel.options[0].textContent;
-
-    function clearFrom(index) {
-        parents.slice(index).forEach(sel => resetSelect(sel.id, placeholder(sel)));
-    }
-
-    /** يحمّل القائمة التالية لـ index بحسب قيمته الحالية */
-    async function loadNext(index) {
-        const sel = parents[index], next = parents[index + 1];
-        if (!next) return;
-        const text = next.dataset.placeholder ??= placeholder(next);
-        clearFrom(index + 1);
-        if (sel.value) await loadSelect(next.id, CHILD_ACTION[sel.dataset.parent], { [`${sel.dataset.parent}_id`]: sel.value }, text);
-    }
-
-    parents.forEach((sel, i) => sel.addEventListener('change', () => { loading++; loadNext(i); }));
+    parents.forEach(sel => sel.addEventListener('change', () => loading++));
+    const loadNext = chainSelects(parents);
 
     async function setParents(values) {
         const ticket = ++loading;
@@ -173,6 +158,7 @@
         $('mapDialog').showModal();
         if (!map) {
             map = L.map('map');
+            map.attributionControl.setPrefix(false);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
             }).on('tileerror', () => $('mapError').hidden = false)

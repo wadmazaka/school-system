@@ -38,6 +38,23 @@ try {
             echo json_encode(['success' => true, 'data' => $rows]);
             break;
 
+        case 'get_streets':
+            $block_id = (int)($_GET['block_id'] ?? 0);
+            if (!$block_id) throw new Exception('block_id مطلوب');
+            $rows = getOptions($pdo, 'streets', 'street_id', 'street_name', ['block_id' => $block_id]);
+            echo json_encode(['success' => true, 'data' => $rows]);
+            break;
+
+        case 'search_schools':
+            $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+            $stmt = $pdo->prepare('SELECT s.school_id AS id, s.school_name AS name, l.locality_name AS locality, u.unit_name AS unit
+                FROM schools s JOIN localities l ON l.locality_id = s.locality_id JOIN admin_units u ON u.unit_id = s.unit_id
+                WHERE s.school_name LIKE :a OR l.locality_name LIKE :b OR u.unit_name LIKE :c ORDER BY s.school_name LIMIT 50');
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            $stmt->execute(['a' => $like, 'b' => $like, 'c' => $like]);
+            echo json_encode(['success' => true, 'data' => $stmt->fetchAll()]);
+            break;
+
         case 'get_schools':
             $unit_id = (int)($_GET['unit_id'] ?? 0);
             $rows = $unit_id

@@ -100,12 +100,27 @@ CREATE TABLE IF NOT EXISTS schools (
     neighborhood_id INT,
     block_id INT,
     street VARCHAR(150),
+    street_id INT NULL,
+    school_type VARCHAR(20) NULL,
+    track VARCHAR(20) NULL,
+    affiliation VARCHAR(20) NULL,
+    classrooms SMALLINT UNSIGNED NULL,
+    capacity SMALLINT UNSIGNED NULL,
+    phone VARCHAR(20) NULL,
+    has_science_lab TINYINT(1) NOT NULL DEFAULT 0,
+    has_computer_lab TINYINT(1) NOT NULL DEFAULT 0,
+    has_library TINYINT(1) NOT NULL DEFAULT 0,
+    has_electricity TINYINT(1) NOT NULL DEFAULT 0,
+    has_water TINYINT(1) NOT NULL DEFAULT 0,
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (state_id) REFERENCES states(state_id),
     FOREIGN KEY (locality_id) REFERENCES localities(locality_id),
     FOREIGN KEY (unit_id) REFERENCES admin_units(unit_id),
     FOREIGN KEY (neighborhood_id) REFERENCES neighborhoods(neighborhood_id),
-    FOREIGN KEY (block_id) REFERENCES blocks(block_id)
+    FOREIGN KEY (block_id) REFERENCES blocks(block_id),
+    FOREIGN KEY (street_id) REFERENCES streets(street_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 8. جدول المعلمين

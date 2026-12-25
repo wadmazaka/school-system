@@ -22,10 +22,10 @@ function ancestorsOf(string $level): array {
 function tablesUnder(string $level): array {
     $tables = [];
     foreach (array_slice(LEVELS, count(ancestorsOf($level)) + 1) as $l) $tables[$l['table']] = $l['plural'];
-    return $level === 'street' ? [] : $tables + PEOPLE_TABLES;
+    return $tables + ($level === 'street' ? ['schools' => 'المدارس'] : PEOPLE_TABLES);
 }
 
-/** ترقية قاعدة بيانات قديمة: أعمدة الإحداثيات وجدول الشوارع. لا تحذف أي بيانات. */
+/** ترقية قاعدة بيانات قديمة: الإحداثيات وجدول الشوارع وبيانات المدارس. لا تحذف أي بيانات. */
 function upgradeGeoTables(PDO $pdo): void {
     $hasColumn = function (string $table, string $column) use ($pdo): bool {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.columns
@@ -34,8 +34,8 @@ function upgradeGeoTables(PDO $pdo): void {
         return (bool)$stmt->fetchColumn();
     };
     $done = $pdo->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
-                         AND column_name = 'lat' AND table_name IN ('" . implode("','", array_column(LEVELS, 'table')) . "')");
-    if ((int)$done->fetchColumn() === count(LEVELS)) return;
+                         AND column_name = 'lat' AND table_name IN ('" . implode("','", array_column(LEVELS, 'table')) . "','schools')");
+    if ((int)$done->fetchColumn() === count(LEVELS) + 1) return;
 
     $pdo->query("SELECT GET_LOCK('school_geo_upgrade', 15)")->fetchColumn();
     try {
@@ -62,6 +62,27 @@ function upgradeGeoTables(PDO $pdo): void {
             }
             $pdo->exec('RENAME TABLE streets_new TO streets');
         }
+        if (!$hasColumn('schools', 'lat')) {
+            $pdo->exec('ALTER TABLE schools
+                ADD COLUMN street_id INT NULL,
+                ADD COLUMN school_type VARCHAR(20) NULL,
+                ADD COLUMN track VARCHAR(20) NULL,
+                ADD COLUMN affiliation VARCHAR(20) NULL,
+                ADD COLUMN classrooms SMALLINT UNSIGNED NULL,
+                ADD COLUMN capacity SMALLINT UNSIGNED NULL,
+                ADD COLUMN phone VARCHAR(20) NULL,
+                ADD COLUMN has_science_lab TINYINT(1) NOT NULL DEFAULT 0,
+                ADD COLUMN has_computer_lab TINYINT(1) NOT NULL DEFAULT 0,
+                ADD COLUMN has_library TINYINT(1) NOT NULL DEFAULT 0,
+                ADD COLUMN has_electricity TINYINT(1) NOT NULL DEFAULT 0,
+                ADD COLUMN has_water TINYINT(1) NOT NULL DEFAULT 0,
+                ADD COLUMN lng DECIMAL(10,7) NULL,
+                ADD COLUMN lat DECIMAL(9,7) NULL,
+                ADD FOREIGN KEY (street_id) REFERENCES streets(street_id)');
+            // اسم الشارع كان نصًا حرًا: اربطه بالشارع المطابق في المربع نفسه إن وُجد
+            $pdo->exec('UPDATE schools s JOIN streets t ON t.block_id = s.block_id
+                        AND t.street_name = TRIM(s.street) COLLATE utf8mb4_unicode_ci SET s.street_id = t.street_id');
+        }
     } finally {
         $pdo->query("SELECT RELEASE_LOCK('school_geo_upgrade')")->fetchColumn();
     }
@@ -73,11 +94,36 @@ function nextId(PDO $pdo, string $level): int {
     return preg_match('/\bAUTO_INCREMENT=(\d+)/', $ddl, $m) ? (int)$m[1] : 1;
 }
 
+function westernDigits(string $value): string {
+    return trim(strtr($value, ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.']));
+}
+
 function parseCoordinate(string $value, float $limit, string $label): ?float {
-    $value = trim(strtr($value, ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.']));
+    $value = westernDigits($value);
     if ($value === '') return null;
     if (!is_numeric($value) || abs((float)$value) > $limit) throw new Exception("$label غير صحيح");
     return round((float)$value, 7);
+}
+
+/** يقرأ الإحداثيين معًا: إما كلاهما أو لا شيء */
+function parseLocation(array $input): array {
+    $lng = parseCoordinate($input['lng'] ?? '', 180, 'خط الطول (X)');
+    $lat = parseCoordinate($input['lat'] ?? '', 90, 'خط العرض (Y)');
+    if (($lng === null) !== ($lat === null)) throw new Exception('أدخل خط الطول وخط العرض معًا، أو اتركهما فارغين');
+    return ['lng' => $lng, 'lat' => $lat];
+}
+
+/**
+ * أرقام المستوى المعطى وكل ما يعلوه، من قاعدة البيانات لا من المتصفح، فلا يمكن أن تتعارض
+ * مثال: ['state_id' => 1, 'locality_id' => 2]
+ */
+function locationOf(PDO $pdo, string $level, int $id): array {
+    $stmt = $pdo->prepare('SELECT * FROM ' . LEVELS[$level]['table'] . " WHERE {$level}_id = ?");
+    $stmt->execute([$id]);
+    $row = $stmt->fetch() ?: throw new Exception('اختر ' . LEVELS[$level]['name']);
+    $location = [];
+    foreach ([...ancestorsOf($level), $level] as $l) $location["{$l}_id"] = (int)$row["{$l}_id"];
+    return $location;
 }
 
 /** إضافة سجل (id = 0) أو تعديله. تُرجع رقم السجل. */
@@ -91,25 +137,15 @@ function saveGeo(PDO $pdo, string $level, int $id, array $input): int {
     $name  = trim($input['name'] ?? '');
     if ($name === '') throw new Exception("أدخل اسم $label");
     if (mb_strlen($name) > $max) throw new Exception("الاسم أطول من $max حرفًا");
-    $lng = parseCoordinate($input['lng'] ?? '', 180, 'خط الطول (X)');
-    $lat = parseCoordinate($input['lat'] ?? '', 90, 'خط العرض (Y)');
-    if (($lng === null) !== ($lat === null)) throw new Exception('أدخل خط الطول وخط العرض معًا، أو اتركهما فارغين');
-
-    // المستويات الأعلى تُؤخذ من سجل الأب نفسه لا من المتصفح، فلا يمكن أن تتعارض
-    $location = [];
-    if ($parent) {
-        $stmt = $pdo->prepare('SELECT * FROM ' . LEVELS[$parent]['table'] . " WHERE {$parent}_id = ?");
-        $stmt->execute([(int)($input["{$parent}_id"] ?? 0)]);
-        $row = $stmt->fetch() ?: throw new Exception('اختر ' . LEVELS[$parent]['name']);
-        foreach ($ancestors as $a) $location["{$a}_id"] = (int)$row["{$a}_id"];
-    }
+    $point    = parseLocation($input);
+    $location = $parent ? locationOf($pdo, $parent, (int)($input["{$parent}_id"] ?? 0)) : [];
 
     $sql  = "SELECT 1 FROM $table WHERE {$level}_name = ? AND $pk <> ?" . ($parent ? " AND {$parent}_id = ?" : '');
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$name, $id, ...($parent ? [$location["{$parent}_id"]] : [])]);
     if ($stmt->fetch()) throw new Exception('هذا الاسم مسجَّل من قبل');
 
-    $data = $location + ["{$level}_name" => $name, 'lng' => $lng, 'lat' => $lat];
+    $data = $location + ["{$level}_name" => $name] + $point;
     if (!$id) return saveRecord($pdo, $table, $data);
 
     $stmt = $pdo->prepare("SELECT * FROM $table WHERE $pk = ?");

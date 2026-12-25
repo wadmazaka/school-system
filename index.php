@@ -37,7 +37,7 @@ if ($q !== '') {
     $like = '%' . addcslashes($q, '%_\\') . '%';
     $searches = [
         ['مدرسة', 'pages/schools.php',
-         'SELECT s.school_name AS name, l.locality_name AS info FROM schools s
+         'SELECT s.school_id AS id, s.school_name AS name, l.locality_name AS info FROM schools s
           JOIN localities l ON l.locality_id = s.locality_id WHERE s.school_name LIKE ? ORDER BY s.school_name LIMIT 20'],
         ['معلم', 'pages/teachers.php',
          'SELECT t.teacher_name AS name, s.school_name AS info FROM teachers t
@@ -49,7 +49,9 @@ if ($q !== '') {
     foreach ($searches as [$type, $href, $sql]) {
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$like]);
-        foreach ($stmt as $row) $results[] = $row + ['type' => $type, 'href' => $href];
+        foreach ($stmt as $row) {
+            $results[] = $row + ['type' => $type, 'href' => isset($row['id']) ? "$href?id={$row['id']}" : $href];
+        }
     }
 }
 ?>
