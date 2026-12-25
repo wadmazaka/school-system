@@ -1,0 +1,104 @@
+/* assets/css/records.css — صفحات إدخال السجلات (مع dashboard.css) */
+.crumbs { font-size: 13px; line-height: 20px; color: var(--muted); }
+.crumbs a { color: var(--green); }
+.crumbs a:hover { text-decoration: underline; }
+main > h1 { font-size: 28px; font-weight: 700; line-height: 42px; margin-top: 5px; }
+.lead { color: var(--muted); line-height: 24px; margin: 5px 0 20px; }
+
+/* ── المستويات ── */
+.steps {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 6px; display: flex; gap: 5px; margin-bottom: 20px; overflow-x: auto;
+}
+.steps a { flex: none; line-height: 44px; padding: 0 17px; border-radius: 10px; color: #36423e; }
+.steps a:hover { background: #f3f7f6; }
+.steps a.active { background: var(--green); color: #fff; font-weight: 600; }
+
+.split { display: grid; grid-template-columns: minmax(0, 536fr) minmax(0, 560fr); gap: 20px; align-items: start; }
+.sheet { background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.sheet h2 { font-size: 18px; font-weight: 700; line-height: 28px; }
+
+/* ── النموذج ── */
+form.sheet { padding: 24px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.state-badge { background: var(--mint); color: var(--green); font-size: 12.5px; font-weight: 600; line-height: 26px; padding: 0 9px; border-radius: 99px; }
+.sheet fieldset { border: 0; min-width: 0; }
+.sheet label, .sheet .label { display: block; font-size: 14px; font-weight: 600; line-height: 22px; margin-bottom: 6px; color: #36423e; }
+.req { color: #b42318; }
+
+.sheet input, .sheet select {
+    width: 100%; height: 44px; border: 1px solid #cfd6d3; border-radius: 10px; background: #fff;
+    padding: 0 12px; font: 400 15px 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: var(--text);
+}
+.sheet select {
+    appearance: none; padding: 0 16px 0 28px; cursor: pointer;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2317211e' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat left 1px center;
+}
+.sheet ::placeholder { color: #7b8582; opacity: 1; }
+.sheet input[readonly], .sheet select:disabled, .sheet fieldset:disabled input { background-color: #f1f6f5; }
+.sheet select:disabled { cursor: not-allowed; }
+
+.parents, .identity { margin-bottom: 15px; }
+.parents.two { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 12px; }
+.identity { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 12px; }
+.location { display: grid; grid-template-columns: 1fr 1fr 110px; gap: 8px; }
+
+.b {
+    height: 44px; padding: 0 18px; border: 1px solid #cfd6d3; border-radius: 10px; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font: 500 15px 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: var(--text); cursor: pointer; white-space: nowrap;
+}
+.b:hover { background: #f3f7f6; }
+.b:disabled { opacity: .5; cursor: not-allowed; }
+.b.primary { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+.b.primary:not(:disabled):hover { background: #094b3c; }
+.b.outline { border-color: var(--green); color: var(--green); font-weight: 600; padding: 0 8px; }
+.b.danger { border-color: #e9b9b4; color: #b42318; font-weight: 600; }
+.b.danger:hover { background: #fdf3f2; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet .actions { border-top: 1px solid #edf1f0; margin-top: 16px; padding-top: 8px; }
+.actions .leave { margin-right: auto; }
+
+.message { border-radius: 10px; padding: 9px 14px; font-size: 14px; line-height: 22px; margin-bottom: 14px; border: 1px solid; }
+.message.ok  { background: var(--mint); border-color: #b9d8cf; color: var(--green); }
+.message.bad { background: #fcebeb; border-color: #f0b5b0; color: #a32d2d; }
+
+/* ── الجدول ── */
+.records { overflow: hidden; }
+.records-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; }
+.records-head input { width: 220px; }
+.table-wrap { overflow-x: auto; }
+.records table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.records th { background: #f1f6f5; border-top: 1px solid #e8eeec; font-weight: 600; color: var(--muted); }
+.records th, .records td { height: 46px; padding: 0 14px; text-align: right; }
+.records td { border-top: 1px solid #edf1f0; color: var(--muted); }
+.records td:nth-child(2) { font-weight: 600; color: var(--text); }
+.records th { height: 43px; }
+.records th:nth-child(1) { width: 18%; }
+.records th:nth-child(2) { width: 28%; }
+.records th:nth-child(4) { width: 20%; }
+.records tr[data-record] { cursor: pointer; }
+.records tr[data-record]:hover td { background: #f8faf9; }
+.records tr.selected td { background: var(--mint); }
+.records td.empty { text-align: center; height: 90px; font-weight: 400; color: var(--muted); }
+.link { background: none; border: 0; font: inherit; color: var(--green); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 0; }
+.records-foot { border-top: 1px solid var(--line); padding: 13px 20px; font-size: 13px; line-height: 21px; color: var(--muted); }
+
+/* ── الخريطة ── */
+#mapDialog { margin: auto; border: 0; border-radius: 16px; padding: 20px; width: min(760px, 94vw); }
+#mapDialog::backdrop { background: rgba(10,30,25,.45); }
+.map-head h2 { font-size: 18px; }
+.map-head p { font-size: 14px; color: var(--muted); }
+#map { height: min(460px, 58vh); border-radius: 12px; margin: 12px 0; direction: ltr; }
+.map-error { color: #a32d2d; font-size: 14px; margin-bottom: 12px; }
+#mapPoint { margin-right: auto; align-self: center; font-size: 13px; color: var(--muted); white-space: pre; }
+
+@media (max-width: 1180px) { .split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+    form.sheet { padding: 18px 16px; }
+    .parents.two, .identity { grid-template-columns: minmax(0, 1fr); }
+    .location { grid-template-columns: 1fr 1fr; }
+    .location .b { grid-column: 1 / -1; }
+    .records-head { flex-direction: column; align-items: stretch; }
+    .records-head input { width: 100%; }
+}

@@ -16,6 +16,8 @@ async function loadSelect(selectId, action, params = {}, placeholder = '-- اخ�
     const sel = document.getElementById(selectId);
     if (!sel) return;
 
+    // يُهمَل أي رد متأخر إذا تغيّر الاختيار أثناء التحميل
+    const request = sel.loadRequest = {};
     sel.disabled = true;
     sel.innerHTML = `<option value="">جارٍ التحميل…</option>`;
 
@@ -23,6 +25,7 @@ async function loadSelect(selectId, action, params = {}, placeholder = '-- اخ�
     try {
         const res  = await fetch(`${AJAX_URL}?${qs}`);
         const json = await res.json();
+        if (sel.loadRequest !== request) return;
         if (!json.success) throw new Error(json.message);
 
         sel.innerHTML = `<option value="">${placeholder}</option>`;
@@ -34,10 +37,11 @@ async function loadSelect(selectId, action, params = {}, placeholder = '-- اخ�
             sel.appendChild(opt);
         });
     } catch (e) {
+        if (sel.loadRequest !== request) return;
         sel.innerHTML = `<option value="">— خطأ في التحميل —</option>`;
         console.error(e);
     } finally {
-        sel.disabled = false;
+        if (sel.loadRequest === request) sel.disabled = false;
     }
 }
 
@@ -45,6 +49,7 @@ async function loadSelect(selectId, action, params = {}, placeholder = '-- اخ�
 function resetSelect(selectId, placeholder = '-- اختر أولاً --') {
     const sel = document.getElementById(selectId);
     if (!sel) return;
+    sel.loadRequest = null;
     sel.innerHTML = `<option value="">${placeholder}</option>`;
     sel.disabled = true;
 }

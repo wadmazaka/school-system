@@ -3,9 +3,7 @@
 // يتوقع: $user من requireLogin()
 $links = [
     'index.php'             => ['الرئيسية', null],
-    'pages/states.php'      => ['الولايات', 'admin'],
-    'pages/localities.php'  => ['المحليات', 'admin'],
-    'pages/admin_units.php' => ['الوحدات', 'admin'],
+    'pages/basic.php'       => ['البيانات الأساسية', null],
     'pages/schools.php'     => ['المدارس', null],
     'pages/teachers.php'    => ['المعلمون', null],
     'pages/students.php'    => ['الطلاب', null],

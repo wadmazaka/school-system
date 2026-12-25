@@ -71,7 +71,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ── الوحدات ── */
 .modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.modules.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .panel { padding: 22px; }
 .panel h2, .maps h2 { font-size: 18px; font-weight: 700; line-height: 27px; }
 .panel p { font-size: 13px; line-height: 20px; color: var(--muted); }
@@ -103,6 +102,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .maps > a:hover { background: var(--mint); }
 
+.modules.compact .maps { grid-column: 1 / -1; }
+
 .results { margin-bottom: 24px; display: grid; gap: 8px; }
 .results small { font-size: 13px; color: var(--muted); }
 
@@ -124,8 +125,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 620px) {
     .page-head { flex-direction: column; align-items: stretch; }
     .search { width: 100%; }
-    .modules, .modules.compact { grid-template-columns: minmax(0, 1fr); }
-    .maps { grid-column: auto; flex-wrap: wrap; }
+    .modules { grid-template-columns: minmax(0, 1fr); }
+    .maps, .modules.compact .maps { grid-column: auto; }
+    .maps { flex-wrap: wrap; }
     .maps > div { flex: 1; }
     .maps > a { width: 100%; text-align: center; }
 }

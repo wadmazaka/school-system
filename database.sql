@@ -2,6 +2,7 @@
 -- قاعدة بيانات نظام التعليم
 -- =============================================
 
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS school_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE school_system;
 
@@ -9,6 +10,8 @@ USE school_system;
 CREATE TABLE IF NOT EXISTS states (
     state_id INT AUTO_INCREMENT PRIMARY KEY,
     state_name VARCHAR(100) NOT NULL,
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -17,6 +20,8 @@ CREATE TABLE IF NOT EXISTS localities (
     locality_id INT AUTO_INCREMENT PRIMARY KEY,
     state_id INT NOT NULL,
     locality_name VARCHAR(100) NOT NULL,
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (state_id) REFERENCES states(state_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -27,6 +32,8 @@ CREATE TABLE IF NOT EXISTS admin_units (
     state_id INT NOT NULL,
     locality_id INT NOT NULL,
     unit_name VARCHAR(100) NOT NULL,
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (state_id) REFERENCES states(state_id) ON DELETE CASCADE,
     FOREIGN KEY (locality_id) REFERENCES localities(locality_id) ON DELETE CASCADE
@@ -39,6 +46,8 @@ CREATE TABLE IF NOT EXISTS neighborhoods (
     locality_id INT NOT NULL,
     unit_id INT NOT NULL,
     neighborhood_name VARCHAR(100) NOT NULL,
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (state_id) REFERENCES states(state_id) ON DELETE CASCADE,
     FOREIGN KEY (locality_id) REFERENCES localities(locality_id) ON DELETE CASCADE,
@@ -53,7 +62,8 @@ CREATE TABLE IF NOT EXISTS blocks (
     unit_id INT NOT NULL,
     neighborhood_id INT NOT NULL,
     block_name VARCHAR(100) NOT NULL,
-    street_name VARCHAR(150),
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (state_id) REFERENCES states(state_id) ON DELETE CASCADE,
     FOREIGN KEY (locality_id) REFERENCES localities(locality_id) ON DELETE CASCADE,
@@ -61,7 +71,26 @@ CREATE TABLE IF NOT EXISTS blocks (
     FOREIGN KEY (neighborhood_id) REFERENCES neighborhoods(neighborhood_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 6. جدول المدارس
+-- 6. جدول الشوارع
+CREATE TABLE IF NOT EXISTS streets (
+    street_id INT AUTO_INCREMENT PRIMARY KEY,
+    state_id INT NOT NULL,
+    locality_id INT NOT NULL,
+    unit_id INT NOT NULL,
+    neighborhood_id INT NOT NULL,
+    block_id INT NOT NULL,
+    street_name VARCHAR(150) NOT NULL,
+    lng DECIMAL(10,7) NULL,
+    lat DECIMAL(9,7) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (state_id) REFERENCES states(state_id) ON DELETE CASCADE,
+    FOREIGN KEY (locality_id) REFERENCES localities(locality_id) ON DELETE CASCADE,
+    FOREIGN KEY (unit_id) REFERENCES admin_units(unit_id) ON DELETE CASCADE,
+    FOREIGN KEY (neighborhood_id) REFERENCES neighborhoods(neighborhood_id) ON DELETE CASCADE,
+    FOREIGN KEY (block_id) REFERENCES blocks(block_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 7. جدول المدارس
 CREATE TABLE IF NOT EXISTS schools (
     school_id INT AUTO_INCREMENT PRIMARY KEY,
     school_name VARCHAR(150) NOT NULL,
@@ -79,7 +108,7 @@ CREATE TABLE IF NOT EXISTS schools (
     FOREIGN KEY (block_id) REFERENCES blocks(block_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 7. جدول المعلمين
+-- 8. جدول المعلمين
 CREATE TABLE IF NOT EXISTS teachers (
     teacher_id INT AUTO_INCREMENT PRIMARY KEY,
     teacher_name VARCHAR(150) NOT NULL,
@@ -103,7 +132,7 @@ CREATE TABLE IF NOT EXISTS teachers (
     FOREIGN KEY (school_id) REFERENCES schools(school_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 8. جدول الطلاب
+-- 9. جدول الطلاب
 CREATE TABLE IF NOT EXISTS students (
     student_id INT AUTO_INCREMENT PRIMARY KEY,
     student_name VARCHAR(150) NOT NULL,

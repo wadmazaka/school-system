@@ -63,37 +63,10 @@ if ($q !== '') {
 </head>
 <body>
 
-<header class="topbar">
-    <svg class="cap" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 10v5"/></svg>
-    <div class="titles">
-        <strong>وزارة التربية والتعليم – ولاية الخرطوم – المرحلة الثانوية</strong>
-        <span>نظام المعلومات الجغرافية للتعليم الثانوي</span>
-    </div>
-    <span class="year">العام الدراسي: <bdi><?= $academicYear ?></bdi></span>
-    <div class="who">
-        <span class="avatar" aria-hidden="true"><?= htmlspecialchars(mb_substr($user['full_name'], 0, 1)) ?></span>
-        <span><bdi><?= htmlspecialchars($user['full_name']) ?></bdi> · <?= ROLES[$user['role']] ?></span>
-    </div>
-    <form id="logoutForm" action="logout.php" method="POST"><button type="submit" class="exit">خروج</button></form>
-</header>
+<?php include 'includes/header.php'; ?>
 
 <div class="layout">
-    <nav class="sidebar" aria-label="القائمة الرئيسية">
-        <a href="index.php" class="active" aria-current="page">الرئيسية</a>
-        <h2>البيانات</h2>
-        <?php if ($isAdmin): ?><a href="pages/states.php">البيانات الأساسية</a><?php endif; ?>
-        <a href="pages/schools.php">المدارس</a>
-        <a href="pages/teachers.php">المعلمون</a>
-        <a href="pages/students.php">الطلاب / الطالبات</a>
-        <h2>المخرجات</h2>
-        <a href="index.php?soon=reports">التقارير</a>
-        <a href="index.php?soon=maps">التقارير المكانية</a>
-        <?php if ($isAdmin): ?>
-        <h2>النظام</h2>
-        <a href="pages/users.php">إدارة المستخدمين</a>
-        <a href="index.php?soon=backup">النسخ الاحتياطي</a>
-        <?php endif; ?>
-    </nav>
+    <?php $active = 'index.php'; include 'includes/sidebar.php'; ?>
 
     <main>
         <div class="page-head">
@@ -131,22 +104,20 @@ if ($q !== '') {
         </div>
 
         <div class="modules<?= $isAdmin ? '' : ' compact' ?>">
-            <?php if ($isAdmin): ?>
             <section class="panel">
                 <div class="panel-head">
                     <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
                     <div><h2>إدخال البيانات الأساسية</h2><p>التقسيم الإداري والجغرافي</p></div>
                 </div>
                 <div class="tiles two">
-                    <a class="tile" href="pages/states.php">الولايات</a>
-                    <a class="tile" href="pages/localities.php">المحليات</a>
-                    <a class="tile" href="pages/admin_units.php#unit">الوحدات الإدارية</a>
-                    <a class="tile" href="pages/admin_units.php#neighborhood">الأحياء</a>
-                    <a class="tile" href="pages/admin_units.php#block">المربعات</a>
-                    <a class="tile" href="pages/admin_units.php#block">الشوارع</a>
+                    <a class="tile" href="pages/basic.php?level=state">الولايات</a>
+                    <a class="tile" href="pages/basic.php?level=locality">المحليات</a>
+                    <a class="tile" href="pages/basic.php?level=unit">الوحدات الإدارية</a>
+                    <a class="tile" href="pages/basic.php?level=neighborhood">الأحياء</a>
+                    <a class="tile" href="pages/basic.php?level=block">المربعات</a>
+                    <a class="tile" href="pages/basic.php?level=street">الشوارع</a>
                 </div>
             </section>
-            <?php endif; ?>
 
             <section class="panel">
                 <div class="panel-head">
