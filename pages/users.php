@@ -92,7 +92,7 @@ $users = $pdo->query('SELECT user_id, username, full_name, role, is_active FROM 
         </div>
     </div>
 
-    <div class="card" style="margin-top:1.5rem">
+    <div class="card" id="list" style="margin-top:1.5rem">
         <div class="card-header">📋 المستخدمون المسجلون</div>
         <div class="card-body" style="padding:0;overflow-x:auto">
             <table style="width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px">

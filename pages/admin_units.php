@@ -216,6 +216,8 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         document.getElementById('tab-' + btn.dataset.tab).style.display = '';
     });
 });
+// فتح التبويب المطلوب من الرابط، مثل admin_units.php#block
+document.querySelector(`.tab-btn[data-tab="${CSS.escape(location.hash.slice(1))}"]`)?.click();
 
 // ── سلاسل القوائم ──
 bindLocationCascade({
