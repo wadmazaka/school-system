@@ -122,6 +122,7 @@ const CHAIN_ACTIONS = {
 
 /**
  * يربط قوائم متتالية تحمل data-parent (state ثم locality …): اختيار قائمة يحمّل التي تليها.
+ * data-load يغيّر ما يُحمَّل بعد القائمة، مثل get_schools بعد الوحدة.
  * تُرجع دالة loadNext(index) لتحميل القائمة التالية يدويًا.
  */
 function chainSelects(selects) {
@@ -132,7 +133,7 @@ function chainSelects(selects) {
         selects.slice(index + 1).forEach((s, i) => resetSelect(s.id, hints[index + 1 + i]));
         if (sel.value && selects[index + 1]) {
             const level = sel.dataset.parent;
-            await loadSelect(selects[index + 1].id, CHAIN_ACTIONS[level], { [`${level}_id`]: sel.value }, hints[index + 1]);
+            await loadSelect(selects[index + 1].id, sel.dataset.load ?? CHAIN_ACTIONS[level], { [`${level}_id`]: sel.value }, hints[index + 1]);
         }
     }
     selects.forEach((sel, i) => sel.addEventListener('change', () => loadNext(i)));

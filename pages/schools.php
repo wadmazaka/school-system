@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/auth.php';
 require_once '../includes/geo.php';
+require_once '../includes/records.php';
 $user = requireLogin();
 upgradeGeoTables($pdo);
 
@@ -45,8 +46,7 @@ function saveSchool(PDO $pdo, int $id, array $input): int {
     }
     $data['classrooms'] = parseCount($input['classrooms'] ?? '', 'عدد الفصول');
     $data['capacity']   = parseCount($input['capacity'] ?? '', 'الطاقة الاستيعابية');
-    $data['phone']      = westernDigits($input['phone'] ?? '') ?: null;
-    if ($data['phone'] && !preg_match('/^\+?[0-9][0-9 -]{5,18}$/', $data['phone'])) throw new Exception('هاتف المدرسة غير صحيح');
+    $data['phone']      = parsePhone($input['phone'] ?? '', 'هاتف المدرسة');
     foreach (FACILITIES as $field => $_) $data[$field] = isset($input[$field]) ? 1 : 0;
     $data += parseLocation($input);
 
@@ -55,7 +55,7 @@ function saveSchool(PDO $pdo, int $id, array $input): int {
     if ($stmt->fetch()) throw new Exception('توجد مدرسة بهذا الاسم في الوحدة الإدارية نفسها');
 
     if (!$id) return saveRecord($pdo, 'schools', $data);
-    if (!findSchool($pdo, $id)) throw new Exception('السجل غير موجود');
+    if (!findRecord($pdo, 'schools', 'school_id', $id)) throw new Exception('السجل غير موجود');
     saveRecord($pdo, 'schools', $data, $id, 'school_id');
     return $id;
 }
@@ -67,39 +67,21 @@ function deleteSchool(PDO $pdo, int $id): void {
         if ($n = (int)$stmt->fetchColumn()) $used[] = "$label ($n)";
     }
     if (!empty($used)) throw new Exception('لا يمكن الحذف لوجود سجلات مرتبطة بالمدرسة: ' . implode('، ', $used));
-    $stmt = $pdo->prepare('DELETE FROM schools WHERE school_id = ?');
-    $stmt->execute([$id]);
-    if (!$stmt->rowCount()) throw new Exception('السجل غير موجود');
-    logActivity($pdo, 'delete', "schools #$id");
-}
-
-function findSchool(PDO $pdo, int $id): ?array {
-    $stmt = $pdo->prepare('SELECT * FROM schools WHERE school_id = ?');
-    $stmt->execute([$id]);
-    return $stmt->fetch() ?: null;
+    deleteRecord($pdo, 'schools', 'school_id', $id);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    header('Content-Type: application/json; charset=utf-8');
-    try {
+    respondJson(function () use ($pdo) {
         $id = (int)($_POST['id'] ?? 0);
-        if (($_POST['op'] ?? '') === 'delete') deleteSchool($pdo, $id);
-        else $id = saveSchool($pdo, $id, $_POST);
-        echo json_encode(['success' => true, 'id' => $id]);
-    } catch (PDOException $e) {
-        error_log((string)$e);
-        http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'تعذّر تنفيذ العملية في قاعدة البيانات']);
-    } catch (Exception $e) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-    exit;
+        if (($_POST['op'] ?? '') !== 'delete') return saveSchool($pdo, $id, $_POST);
+        deleteSchool($pdo, $id);
+        return $id;
+    });
 }
 
 // ── السجل المعروض: ?id= أو سجل جديد ──
 $id     = (int)($_GET['id'] ?? 0);
-$school = $id ? findSchool($pdo, $id) : null;
+$school = $id ? findRecord($pdo, 'schools', 'school_id', $id) : null;
 if ($id && !$school) redirect('pages/schools.php');
 
 $neighbor = function (string $sql, array $args = []) use ($pdo): ?int {
@@ -265,17 +247,11 @@ $oldStreet = $school && !$school['street_id'] ? trim((string)$school['street']) 
     </main>
 </div>
 
-<dialog id="searchDialog" class="picker sheet" aria-label="بحث عن مدرسة">
-    <div class="picker-head">
-        <h2>بحث عن مدرسة</h2>
-        <button type="button" class="b" id="searchClose">إغلاق</button>
-    </div>
-    <input type="search" id="searchInput" placeholder="اسم المدرسة أو المحلية أو الوحدة" aria-label="اسم المدرسة أو المحلية أو الوحدة">
-    <div id="searchResults" aria-live="polite"></div>
-</dialog>
+<?php $searchTitle = 'بحث عن مدرسة'; include '../includes/school_search.php'; ?>
 
 <script src="../assets/vendor/leaflet/leaflet.js"></script>
 <script src="../assets/js/cascading.js"></script>
+<script src="../assets/js/record-form.js"></script>
 <script src="../assets/js/schools.js"></script>
 </body>
 </html>

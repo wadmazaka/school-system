@@ -40,7 +40,7 @@ if ($q !== '') {
          'SELECT s.school_id AS id, s.school_name AS name, l.locality_name AS info FROM schools s
           JOIN localities l ON l.locality_id = s.locality_id WHERE s.school_name LIKE ? ORDER BY s.school_name LIMIT 20'],
         ['معلم', 'pages/teachers.php',
-         'SELECT t.teacher_name AS name, s.school_name AS info FROM teachers t
+         'SELECT t.teacher_id AS id, t.teacher_name AS name, s.school_name AS info FROM teachers t
           LEFT JOIN schools s ON s.school_id = t.school_id WHERE t.teacher_name LIKE ? ORDER BY t.teacher_name LIMIT 20'],
         ['طالب', 'pages/students.php',
          'SELECT t.student_name AS name, s.school_name AS info FROM students t

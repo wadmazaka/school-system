@@ -22,10 +22,10 @@ function ancestorsOf(string $level): array {
 function tablesUnder(string $level): array {
     $tables = [];
     foreach (array_slice(LEVELS, count(ancestorsOf($level)) + 1) as $l) $tables[$l['table']] = $l['plural'];
-    return $tables + ($level === 'street' ? ['schools' => 'المدارس'] : PEOPLE_TABLES);
+    return $tables + array_diff_key(PEOPLE_TABLES, $level === 'street' ? ['students' => 1] : []);
 }
 
-/** ترقية قاعدة بيانات قديمة: الإحداثيات وجدول الشوارع وبيانات المدارس. لا تحذف أي بيانات. */
+/** ترقية قاعدة بيانات قديمة: الإحداثيات وجدول الشوارع وبيانات المدارس والمعلمين. لا تحذف أي بيانات. */
 function upgradeGeoTables(PDO $pdo): void {
     $hasColumn = function (string $table, string $column) use ($pdo): bool {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.columns
@@ -34,8 +34,8 @@ function upgradeGeoTables(PDO $pdo): void {
         return (bool)$stmt->fetchColumn();
     };
     $done = $pdo->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
-                         AND column_name = 'lat' AND table_name IN ('" . implode("','", array_column(LEVELS, 'table')) . "','schools')");
-    if ((int)$done->fetchColumn() === count(LEVELS) + 1) return;
+                         AND ((table_name = 'teachers' AND column_name = 'employee_no') OR column_name = 'lat' AND table_name IN ('" . implode("','", array_column(LEVELS, 'table')) . "','schools'))");
+    if ((int)$done->fetchColumn() === count(LEVELS) + 2) return;
 
     $pdo->query("SELECT GET_LOCK('school_geo_upgrade', 15)")->fetchColumn();
     try {
@@ -82,6 +82,23 @@ function upgradeGeoTables(PDO $pdo): void {
             // اسم الشارع كان نصًا حرًا: اربطه بالشارع المطابق في المربع نفسه إن وُجد
             $pdo->exec('UPDATE schools s JOIN streets t ON t.block_id = s.block_id
                         AND t.street_name = TRIM(s.street) COLLATE utf8mb4_unicode_ci SET s.street_id = t.street_id');
+        }
+        if (!$hasColumn('teachers', 'employee_no')) {
+            // توحيد أسماء التخصصات القديمة مع القائمة الجديدة
+            $rename = $pdo->prepare('UPDATE teachers SET specialization = ? WHERE specialization = ?');
+            foreach (['رياضيات', 'لغة عربية', 'لغة إنجليزية', 'تربية إسلامية', 'تاريخ', 'جغرافيا', 'حاسوب', 'تربية بدنية', 'فنون'] as $old) {
+                $rename->execute([implode(' ', array_map(fn($w) => "ال$w", explode(' ', $old))), $old]);
+            }
+            $pdo->exec('ALTER TABLE teachers
+                ADD COLUMN qualification VARCHAR(50) NULL,
+                ADD COLUMN gender VARCHAR(10) NULL,
+                ADD COLUMN street_id INT NULL,
+                ADD COLUMN employee_no VARCHAR(20) NULL,
+                MODIFY state_id INT NULL, MODIFY locality_id INT NULL, MODIFY unit_id INT NULL,
+                ADD UNIQUE KEY uq_employee_no (employee_no),
+                ADD FOREIGN KEY (street_id) REFERENCES streets(street_id)');
+            $pdo->exec('UPDATE teachers p JOIN streets t ON t.block_id = p.block_id
+                        AND t.street_name = TRIM(p.street) COLLATE utf8mb4_unicode_ci SET p.street_id = t.street_id');
         }
     } finally {
         $pdo->query("SELECT RELEASE_LOCK('school_geo_upgrade')")->fetchColumn();
@@ -185,4 +202,27 @@ function deleteGeo(PDO $pdo, string $level, int $id): void {
     $stmt->execute([$id]);
     if (!$stmt->rowCount()) throw new Exception('السجل غير موجود');
     logActivity($pdo, 'delete', "$table #$id");
+}
+
+/**
+ * بُعد السكن عن المدرسة بالكيلومتر (خط مستقيم)، من أدق مستوى سكن له إحداثيات.
+ * تُرجع null إن لم تتوفر إحداثيات الطرفين.
+ */
+function homeDistance(PDO $pdo, array $person): ?float {
+    $point = function (string $table, string $pk, ?int $id) use ($pdo): ?array {
+        if (!$id) return null;
+        $stmt = $pdo->prepare("SELECT lat, lng FROM $table WHERE $pk = ? AND lat IS NOT NULL AND lng IS NOT NULL");
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    };
+    $home = null;
+    foreach (['street', 'block', 'neighborhood'] as $level) {
+        $home ??= $point(LEVELS[$level]['table'], "{$level}_id", $person["{$level}_id"] ?? null);
+    }
+    $school = $point('schools', 'school_id', $person['school_id'] ?? null);
+    if (!$home || !$school) return null;
+
+    [$lat1, $lng1, $lat2, $lng2] = array_map('deg2rad', [(float)$home['lat'], (float)$home['lng'], (float)$school['lat'], (float)$school['lng']]);
+    $h = sin(($lat2 - $lat1) / 2) ** 2 + cos($lat1) * cos($lat2) * sin(($lng2 - $lng1) / 2) ** 2;
+    return 2 * 6371 * asin(sqrt($h));
 }

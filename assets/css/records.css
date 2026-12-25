@@ -137,7 +137,40 @@ fieldset:disabled .chip { cursor: default; }
 .picker::backdrop { background: rgba(10,30,25,.45); }
 .picker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 #searchResults { display: grid; gap: 8px; margin-top: 14px; max-height: 50vh; overflow-y: auto; font-size: 14px; color: var(--muted); }
+#searchResults button { width: 100%; font: inherit; font-size: 15px; cursor: pointer; }
 #searchResults small { color: var(--muted); }
+
+/* ── صفحة المعلمين ── */
+.parts.staff { grid-template-columns: minmax(0, 613fr) minmax(0, 470fr); }
+.info {
+    display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 15px; min-height: 45px;
+    background: #edf5fb; border: 1px solid #cfe3f3; border-radius: 10px; font-size: 13px; line-height: 22px; color: #2f5a7c;
+}
+.info svg { flex: none; }
+.info strong { font-weight: 600; }
+
+.panel-top { padding: 18px 20px 16px; }
+.panel-top h2 { font-size: 16px; line-height: 26px; }
+.panel-top p { font-size: 13px; line-height: 22px; color: var(--muted); margin-top: 2px; }
+#panel .table-wrap { max-height: 420px; overflow-y: auto; }
+#panel th { height: 40px; position: sticky; top: 0; }
+#panel td { height: 42px; color: var(--text); font-weight: 400; }
+#panel th:nth-child(1) { width: 26%; }
+#panel th:nth-child(2) { width: 36%; }
+#panel tbody tr:has(a) { cursor: pointer; }
+#panel tbody tr:has(a):hover td { background: #f8faf9; }
+#panel tr.selected td, #panel tbody tr.selected:hover td { background: var(--mint); }
+#panel a:hover { text-decoration: underline; }
+
+.coverage { border-top: 1px solid var(--line); padding: 16px 20px 18px; }
+.coverage h3 { font-size: 14px; font-weight: 600; line-height: 24px; margin-bottom: 5px; }
+.cover { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 27px; color: #36423e; }
+.cover > span:first-child { flex: 0 0 98px; margin-left: -8px; white-space: nowrap; }
+.cover i { flex: 1; height: 8px; border-radius: 9px; background: #ebf2f0; overflow: hidden; }
+.cover b { display: block; height: 100%; border-radius: 0 9px 9px 0; background: var(--green); }
+.cover b.low { background: #c9791b; }
+.cover em { font-style: normal; font-weight: 600; font-size: 12.5px; color: #b42318; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── الخريطة ── */
 #mapDialog { margin: auto; border: 0; border-radius: 16px; padding: 20px; width: min(760px, 94vw); }
@@ -148,7 +181,7 @@ fieldset:disabled .chip { cursor: default; }
 .map-error { color: #a32d2d; font-size: 14px; margin-bottom: 12px; }
 #mapPoint { margin-right: auto; align-self: center; font-size: 13px; color: var(--muted); white-space: pre; }
 
-@media (max-width: 1180px) { .split, .parts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1180px) { .split, .parts, .parts.staff { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) {
     form.sheet { padding: 18px 16px; }
     .parents.two, .identity { grid-template-columns: minmax(0, 1fr); }

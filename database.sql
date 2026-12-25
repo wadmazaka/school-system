@@ -126,16 +126,20 @@ CREATE TABLE IF NOT EXISTS schools (
 -- 8. جدول المعلمين
 CREATE TABLE IF NOT EXISTS teachers (
     teacher_id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_no VARCHAR(20) NULL,
     teacher_name VARCHAR(150) NOT NULL,
+    gender VARCHAR(10) NULL,
+    qualification VARCHAR(50) NULL,
     specialization VARCHAR(100),
     job_grade VARCHAR(50),
     appointment_date DATE,
-    state_id INT NOT NULL,
-    locality_id INT NOT NULL,
-    unit_id INT NOT NULL,
+    state_id INT NULL,
+    locality_id INT NULL,
+    unit_id INT NULL,
     neighborhood_id INT,
     block_id INT,
     street VARCHAR(150),
+    street_id INT NULL,
     school_id INT,
     phone VARCHAR(20),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -144,7 +148,9 @@ CREATE TABLE IF NOT EXISTS teachers (
     FOREIGN KEY (unit_id) REFERENCES admin_units(unit_id),
     FOREIGN KEY (neighborhood_id) REFERENCES neighborhoods(neighborhood_id),
     FOREIGN KEY (block_id) REFERENCES blocks(block_id),
-    FOREIGN KEY (school_id) REFERENCES schools(school_id)
+    FOREIGN KEY (school_id) REFERENCES schools(school_id),
+    FOREIGN KEY (street_id) REFERENCES streets(street_id),
+    UNIQUE KEY uq_employee_no (employee_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 9. جدول الطلاب

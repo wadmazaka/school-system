@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/auth.php';
 require_once '../includes/geo.php';
+require_once '../includes/records.php';
 $user = requireLogin();
 upgradeGeoTables($pdo);
 
@@ -8,21 +9,12 @@ $level = $_GET['level'] ?? '';
 if (!is_string($level) || !isset(LEVELS[$level])) $level = 'state';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    header('Content-Type: application/json; charset=utf-8');
-    try {
+    respondJson(function () use ($pdo, $level) {
         $id = (int)($_POST['id'] ?? 0);
-        if (($_POST['op'] ?? '') === 'delete') deleteGeo($pdo, $level, $id);
-        else $id = saveGeo($pdo, $level, $id, $_POST);
-        echo json_encode(['success' => true, 'id' => $id]);
-    } catch (PDOException $e) {
-        error_log((string)$e);
-        http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'تعذّر تنفيذ العملية في قاعدة البيانات']);
-    } catch (Exception $e) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-    exit;
+        if (($_POST['op'] ?? '') !== 'delete') return saveGeo($pdo, $level, $id, $_POST);
+        deleteGeo($pdo, $level, $id);
+        return $id;
+    });
 }
 
 ['table' => $table, 'name' => $label, 'plural' => $plural, 'max' => $max] = LEVELS[$level];
